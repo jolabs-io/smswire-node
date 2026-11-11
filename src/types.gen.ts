@@ -156,6 +156,29 @@ export interface paths {
         patch: operations["updateSchedule"];
         trace?: never;
     };
+    "/v1/p/{project}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The project's phones, and whether one is online
+         * @description Check before sending: with no phone, sending answers 409 `no_device`; with phones but none online, messages wait for one.
+         */
+        get: operations["getStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export interface webhooks {
     alert: {
@@ -413,6 +436,17 @@ export interface components {
         OtpVerifyResponse: {
             reason?: components["schemas"]["OtpFailure"] | null;
             valid: boolean;
+        };
+        ProjectPhone: {
+            name: string;
+            online: boolean;
+        };
+        ProjectStatus: {
+            dashboard_url: string;
+            name: string;
+            phones: components["schemas"]["ProjectPhone"][];
+            project: string;
+            ready: boolean;
         };
         RejectedItem: {
             index: number;
@@ -954,6 +988,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStatus"];
                 };
             };
             400: components["responses"]["BadRequest"];
