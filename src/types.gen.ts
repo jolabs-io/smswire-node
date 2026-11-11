@@ -446,7 +446,9 @@ export interface components {
             name: string;
             phones: components["schemas"]["ProjectPhone"][];
             project: string;
+            project_id: string;
             ready: boolean;
+            workspace_id: string;
         };
         RejectedItem: {
             index: number;
