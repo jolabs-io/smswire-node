@@ -587,7 +587,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description `rate_limited`, `daily_limit_reached`, `monthly_limit_reached` or `too_many_otp_requests`. */
+        /** @description `too_many_requests` (this key's requests a minute), `rate_limited`, `daily_limit_reached`, `monthly_limit_reached` or `too_many_otp_requests`. */
         TooManyRequests: {
             headers: {
                 /** @description Seconds until trying again makes sense. */
