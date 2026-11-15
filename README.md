@@ -80,6 +80,18 @@ await sms.schedules.list();
 await sms.schedules.delete(schedule.id);
 ```
 
+## Contact groups
+
+Groups belong to the workspace, so every project's key sees the same ones. With `keywords`, someone who texts exactly one of them to a workspace phone joins the group (and gets `join_reply` once); your webhook hears `group.joined`.
+
+```ts
+const group = await sms.groups.create({ name: 'Promo', keywords: ['A2'], join_reply: "You're in! Reply STOP to opt out." });
+await sms.groups.addMembers(group.id, [{ phone: '+251911234567', name: 'Abebe' }]);
+for await (const member of sms.groups.listAllMembers(group.id)) console.log(member.phone, member.source);
+await sms.messages.sendBulk({ group_ids: [group.id], body: 'Hi {{name|there}}, 20% off today' });
+await sms.groups.removeMember(group.id, '+251911234567');
+```
+
 ## Webhooks
 
 Status updates (`message.status`) and replies (`message.received`) are POSTed to the project's webhook URL, signed with `X-SMSWire-Signature`. Verify the **raw** body:

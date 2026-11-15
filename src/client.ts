@@ -1,6 +1,7 @@
 import { send, type HttpOptions, type Request } from './http';
 import { Messages } from './resources/messages';
 import { OneTimeCodes } from './resources/otp';
+import { Groups } from './resources/groups';
 import { Schedules } from './resources/schedules';
 import type { WebhookEvent } from './types';
 import { verifyWebhook, type VerifyOptions } from './webhooks';
@@ -33,6 +34,7 @@ export class SMSWire {
   readonly messages: Messages;
   readonly otp: OneTimeCodes;
   readonly schedules: Schedules;
+  readonly groups: Groups;
   readonly webhooks: { verify(rawBody: string | Uint8Array | ArrayBuffer, signature: string | null | undefined, options?: VerifyOptions): Promise<WebhookEvent> };
 
   constructor(options: ClientOptions = {}) {
@@ -55,6 +57,7 @@ export class SMSWire {
     this.messages = new Messages(call, `${p}/messages`);
     this.otp = new OneTimeCodes(call, `${p}/otp`);
     this.schedules = new Schedules(call, `${p}/schedules`);
+    this.groups = new Groups(call, `${p}/groups`);
 
     const secret = options.webhookSecret ?? env('SMSWIRE_WEBHOOK_SECRET');
     this.webhooks = {

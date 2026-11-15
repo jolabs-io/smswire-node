@@ -99,6 +99,13 @@ describe('SMSWire client', () => {
     expect(() => new SMSWire({ apiKey: 'k' })).toThrow(/project/);
   });
 
+  it("puts a group member's number in the path, encoded", async () => {
+    const { calls, fetch } = recorder(() => new Response(null, { status: 204 }));
+    await new SMSWire({ apiKey: 'k', project: 'p', baseUrl: 'https://gw.test', fetch }).groups.removeMember('grp_1', '+251911234567');
+    expect(calls[0]!.url.toString()).toBe('https://gw.test/v1/p/p/groups/grp_1/members/%2B251911234567');
+    expect(calls[0]!.init.method).toBe('DELETE');
+  });
+
   it('treats a 204 as no body', async () => {
     const { fetch } = recorder(() => new Response(null, { status: 204 }));
     await expect(new SMSWire({ apiKey: 'k', project: 'p', fetch }).schedules.delete('sch_1')).resolves.toBeUndefined();

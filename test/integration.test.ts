@@ -95,6 +95,26 @@ describe.skipIf(!existsSync(tsx))('against the API', () => {
     await expect(sms.schedules.get(created.id)).rejects.toMatchObject({ status: 404 });
   });
 
+  it('manages a contact group and sends to it', async () => {
+    const group = await sms.groups.create({ name: 'Node promo', keywords: ['JOINNODE'], join_reply: 'Welcome' });
+    expect(group).toMatchObject({ name: 'Node promo', size: 0, keywords: ['JOINNODE'], join_reply: 'Welcome' });
+    expect(await sms.groups.addMembers(group.id, [{ phone: '+251911000101', name: 'Ada' }, { phone: 'nope' }, { phone: '+251911000102' }])).toEqual({
+      added: 2,
+      already: 0,
+      invalid: [{ index: 1, phone: 'nope' }],
+    });
+    const phones: string[] = [];
+    for await (const m of sms.groups.listAllMembers(group.id, { limit: 1 })) phones.push(m.phone);
+    expect(phones.sort()).toEqual(['+251911000101', '+251911000102']);
+    expect((await sms.messages.sendBulk({ group_ids: [group.id], body: 'Hi {{name|there}}' })).accepted).toBe(2);
+    expect((await sms.groups.update(group.id, { keywords: [] })).keywords).toEqual([]);
+    await sms.groups.removeMember(group.id, '+251911000101');
+    expect((await sms.groups.get(group.id)).size).toBe(1);
+    expect((await sms.groups.list()).data.map((g) => g.id)).toContain(group.id);
+    await sms.groups.delete(group.id);
+    await expect(sms.groups.get(group.id)).rejects.toMatchObject({ status: 404 });
+  });
+
   it('verifies the webhooks the API really sends', async () => {
     await control('/reply', { from: '+251911234567', body: 'Thanks!' });
     const hooks = await eventually(
