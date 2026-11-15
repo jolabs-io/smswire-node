@@ -228,6 +228,53 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "group.joined": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Someone joined a group by keyword
+         * @description POSTed to the webhook URL of the project whose phone got the keyword, after that text's message.received.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Same for every retry of one delivery. */
+                    "X-SMSWire-Delivery": string;
+                    "X-SMSWire-Event": string;
+                    /** @description `t=<unix seconds>,v1=<hex HMAC-SHA256(signing secret, "<t>.<raw body>")>`. Reject a `t` older than 5 minutes. */
+                    "X-SMSWire-Signature": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GroupJoinedWebhookPayload"];
+                };
+            };
+            responses: {
+                /** @description Received. Anything else (or no answer in 10 s) is retried. */
+                "2XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "message.received": {
         parameters: {
             query?: never;
@@ -369,6 +416,18 @@ export interface components {
         Error: {
             error: string;
             message: string;
+        };
+        GroupJoinedWebhookPayload: {
+            contact_id: string;
+            /** @constant */
+            event: "group.joined";
+            group_id: string;
+            group_name: string;
+            joined_at: string;
+            keyword: string;
+            message_id: string;
+            phone: string;
+            project_id: string;
         };
         InboundWebhookPayload: {
             body: string;
