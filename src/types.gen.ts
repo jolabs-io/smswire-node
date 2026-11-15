@@ -1,6 +1,107 @@
 // Generated from sdks/openapi.json by test/types.test.ts. Do not edit.
 /* eslint-disable */
 export interface paths {
+    "/v1/p/{project}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /** List the workspace's contact groups */
+        get: operations["listGroups"];
+        put?: never;
+        /**
+         * Create a contact group
+         * @description Groups belong to the workspace: every project's key sees them. With `keywords`, someone who texts one of them to a workspace phone joins.
+         */
+        post: operations["createGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /** Get one contact group */
+        get: operations["getGroup"];
+        put?: never;
+        post?: never;
+        /** Delete a group (its contacts stay) */
+        delete: operations["deleteGroup"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename a group or change its join keywords and reply
+         * @description Absent fields stay as they are; `keywords: []` turns joining by text off.
+         */
+        patch: operations["updateGroup"];
+        trace?: never;
+    };
+    "/v1/p/{project}/groups/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /** List the people in a group, alphabetically */
+        get: operations["listGroupMembers"];
+        put?: never;
+        /**
+         * Add people to a group by number
+         * @description Numbers that are not contacts yet become contacts. A given name replaces the contact's; fields merge.
+         */
+        post: operations["addGroupMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/groups/{id}/members/{phone}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The number, URL-encoded (`%2B14155550123`). */
+                phone: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a number out of a group (the contact stays) */
+        delete: operations["removeGroupMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/p/{project}/messages": {
         parameters: {
             query?: never;
@@ -397,7 +498,9 @@ export interface components {
         };
         BulkSendRequest: {
             body?: string | null;
-            messages: components["schemas"]["BulkItem"][];
+            group_ids?: string[] | null;
+            /** @default [] */
+            messages?: components["schemas"]["BulkItem"][];
             metadata?: components["schemas"]["Metadata"] | null;
             name?: string | null;
             rate?: number | null;
@@ -417,6 +520,15 @@ export interface components {
             error: string;
             message: string;
         };
+        GroupApiView: {
+            created_at: string;
+            id: string;
+            join_reply?: string | null;
+            /** @default [] */
+            keywords: string[];
+            name: string;
+            size: number;
+        };
         GroupJoinedWebhookPayload: {
             contact_id: string;
             /** @constant */
@@ -428,6 +540,55 @@ export interface components {
             message_id: string;
             phone: string;
             project_id: string;
+        };
+        /** @enum {string} */
+        GroupJoinSource: "manual" | "import" | "keyword" | "api";
+        GroupList: {
+            data: components["schemas"]["GroupApiView"][];
+        };
+        GroupMemberInput: {
+            fields?: {
+                [key: string]: string;
+            } | null;
+            name?: string | null;
+            phone: string;
+        };
+        GroupMemberPage: {
+            data: components["schemas"]["GroupMemberView"][];
+            next_cursor?: string | null;
+        };
+        GroupMembersRequest: {
+            members: components["schemas"]["GroupMemberInput"][];
+        };
+        GroupMembersResponse: {
+            added: number;
+            already: number;
+            invalid: {
+                index: number;
+                phone: string;
+            }[];
+        };
+        GroupMemberView: {
+            contact_id: string;
+            /** @default {} */
+            fields: {
+                [key: string]: string;
+            };
+            joined_at: string;
+            name?: string | null;
+            opted_out: boolean;
+            phone: string;
+            source: components["schemas"]["GroupJoinSource"];
+        };
+        GroupRequest: {
+            join_reply?: string | null;
+            keywords?: string[] | null;
+            name: string;
+        };
+        GroupUpdate: {
+            join_reply?: string | null;
+            keywords?: string[] | null;
+            name?: string;
         };
         InboundWebhookPayload: {
             body: string;
@@ -677,6 +838,249 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All of them. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The group. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupUpdate"];
+            };
+        };
+        responses: {
+            /** @description The updated group. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listGroupMembers: {
+        parameters: {
+            query?: {
+                /** @description next_cursor from the previous page. */
+                cursor?: string;
+                /** @description 1-200, default 50. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMemberPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    addGroupMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupMembersRequest"];
+            };
+        };
+        responses: {
+            /** @description How many were added. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMembersResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    removeGroupMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Group id. */
+                id: string;
+                /** @description The number, URL-encoded (`%2B14155550123`). */
+                phone: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listMessages: {
         parameters: {
             query?: {
