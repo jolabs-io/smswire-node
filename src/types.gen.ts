@@ -503,6 +503,7 @@ export interface components {
             messages?: components["schemas"]["BulkItem"][];
             metadata?: components["schemas"]["Metadata"] | null;
             name?: string | null;
+            phone?: string | null;
             rate?: number | null;
             send_at?: string | null;
             sim?: number | null;
@@ -637,6 +638,7 @@ export interface components {
             body?: string | null;
             /** @default 6 */
             length?: number;
+            phone?: string | null;
             sim?: number | null;
             template?: string | null;
             to: string;
@@ -658,8 +660,11 @@ export interface components {
             valid: boolean;
         };
         ProjectPhone: {
+            id: string;
             name: string;
             online: boolean;
+            /** @default [] */
+            sims: number[];
         };
         ProjectStatus: {
             dashboard_url: string;
@@ -693,6 +698,7 @@ export interface components {
             messages?: components["schemas"]["ScheduleRecipient"][] | null;
             metadata?: components["schemas"]["Metadata"] | null;
             name?: string | null;
+            phone?: string | null;
             rate?: number | null;
             sim?: number | null;
             tags?: components["schemas"]["Tags"] | null;
@@ -752,6 +758,7 @@ export interface components {
         SendMessageRequest: {
             body?: string | null;
             metadata?: components["schemas"]["Metadata"] | null;
+            phone?: string | null;
             send_at?: string | null;
             sim?: number | null;
             tags?: components["schemas"]["Tags"] | null;
