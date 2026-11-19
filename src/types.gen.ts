@@ -498,6 +498,7 @@ export interface components {
         };
         BulkSendRequest: {
             body?: string | null;
+            from?: string | null;
             group_ids?: string[] | null;
             /** @default [] */
             messages?: components["schemas"]["BulkItem"][];
@@ -636,6 +637,7 @@ export interface components {
         OtpFailure: "invalid" | "expired" | "too_many_attempts" | "already_used";
         OtpRequest: {
             body?: string | null;
+            from?: string | null;
             /** @default 6 */
             length?: number;
             phone?: string | null;
@@ -662,6 +664,12 @@ export interface components {
         ProjectPhone: {
             id: string;
             name: string;
+            /** @default [] */
+            names: {
+                label?: string | null;
+                number?: string | null;
+                slot: number;
+            }[];
             online: boolean;
             /** @default [] */
             sims: number[];
@@ -693,6 +701,7 @@ export interface components {
             /** @default true */
             enabled?: boolean;
             ends_at?: string | null;
+            from?: string | null;
             group_ids?: string[] | null;
             max_runs?: number | null;
             messages?: components["schemas"]["ScheduleRecipient"][] | null;
@@ -757,6 +766,7 @@ export interface components {
         };
         SendMessageRequest: {
             body?: string | null;
+            from?: string | null;
             metadata?: components["schemas"]["Metadata"] | null;
             phone?: string | null;
             send_at?: string | null;
