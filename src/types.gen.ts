@@ -1,6 +1,179 @@
 // Generated from sdks/openapi.json by test/types.test.ts. Do not edit.
 /* eslint-disable */
 export interface paths {
+    "/v1/p/{project}/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /** List the project's campaigns, newest first */
+        get: operations["listCampaigns"];
+        put?: never;
+        /**
+         * Create a campaign (as a draft)
+         * @description Nothing goes out until `POST /campaigns/{id}/send`. Marketing needs `consent: true` -- that the recipients agreed to hear from you -- and `stop_footer` ends every marketing message with your opt-out line, counted in its SMS parts. With `cron` it repeats instead of sending once.
+         */
+        post: operations["createCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /** Get one campaign */
+        get: operations["getCampaign"];
+        put?: never;
+        post?: never;
+        /** Delete a campaign (its runs stay in the message log) */
+        delete: operations["deleteCampaign"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a campaign
+         * @description Absent fields stay as they are. A campaign is read fresh at every run, so a change reaches the runs still to come.
+         */
+        patch: operations["updateCampaign"];
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop it for good
+         * @description What is still on the server is cancelled and refunded; what a phone already has goes out. Its timer stops.
+         */
+        post: operations["cancelCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold its runs, or let them carry on */
+        post: operations["controlCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Count who it would reach right now
+         * @description Groups are read, numbers listed twice counted once, and the exclusions applied. Nothing is queued.
+         */
+        get: operations["previewCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How it did: delivery, SMS parts, replies and opt-outs
+         * @description Replies and opt-outs are attributed as they arrive, to the campaign that last texted that number before it wrote back: replies from people it texted, not proof it caused them.
+         */
+        get: operations["campaignResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/p/{project}/campaigns/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start it: now, at its time, or on its cron
+         * @description Answers `queued` with a `batch_id` when messages go out, or `scheduled` when it waits for `send_at` or its cron. A campaign still sending is refused with 409 `campaign_already_sending`; marketing without consent with 400 `consent_required`.
+         */
+        post: operations["sendCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/p/{project}/groups": {
         parameters: {
             query?: never;
@@ -518,6 +691,181 @@ export interface components {
             /** @default [] */
             rejected: components["schemas"]["RejectedItem"][];
         };
+        /** @enum {string} */
+        CampaignApiStatus: "draft" | "scheduled" | "sending" | "paused" | "done" | "cancelled";
+        CampaignApiView: {
+            audience: {
+                /** @default [] */
+                group_ids: string[];
+                /** @default [] */
+                messages: {
+                    to: string;
+                    /** @default {} */
+                    variables: {
+                        [key: string]: string;
+                    };
+                }[];
+                /** @default [] */
+                numbers: string[];
+            };
+            body: string;
+            consent: boolean;
+            created_at: string;
+            cron?: string | null;
+            exclude: {
+                /** @default [] */
+                group_ids: string[];
+                no_reply_to_campaign_id?: string | null;
+                recent_days?: number | null;
+            };
+            id: string;
+            last_run_at?: string | null;
+            name: string;
+            next_run_at?: string | null;
+            quiet_hours?: {
+                end: string;
+                start: string;
+                timezone: string;
+            } | null;
+            rate: number;
+            runs: number;
+            sim?: number | null;
+            status: components["schemas"]["CampaignApiStatus"];
+            stop_footer?: string | null;
+            tags: string[];
+            timezone?: string | null;
+            total: number;
+            type: components["schemas"]["MessageType"];
+        };
+        CampaignAudienceRequest: {
+            /** @default [] */
+            group_ids?: string[];
+            /** @default [] */
+            messages?: {
+                to: string;
+                /** @default {} */
+                variables?: {
+                    [key: string]: string;
+                };
+            }[];
+            /** @default [] */
+            numbers?: string[];
+        };
+        CampaignControlRequest: {
+            /** @enum {string} */
+            status: "running" | "paused";
+        };
+        CampaignExcludeRequest: {
+            /** @default [] */
+            group_ids?: string[];
+            no_reply_to_campaign_id?: string | null;
+            recent_days?: number | null;
+        };
+        CampaignList: {
+            data: components["schemas"]["CampaignApiView"][];
+        };
+        CampaignPreviewResponse: {
+            excluded: {
+                duplicate: number;
+                group: number;
+                recent: number;
+                replied: number;
+            };
+            recipients: number;
+        };
+        CampaignQuietHours: {
+            end: string;
+            start: string;
+            timezone: string;
+        };
+        CampaignRequest: {
+            /**
+             * @default {
+             *       "group_ids": [],
+             *       "numbers": [],
+             *       "messages": []
+             *     }
+             */
+            audience?: components["schemas"]["CampaignAudienceRequest"];
+            /** @default  */
+            body?: string;
+            /** @default false */
+            consent?: boolean;
+            cron?: string | null;
+            ends_at?: string | null;
+            /**
+             * @default {
+             *       "group_ids": [],
+             *       "recent_days": null,
+             *       "no_reply_to_campaign_id": null
+             *     }
+             */
+            exclude?: components["schemas"]["CampaignExcludeRequest"];
+            from?: string | null;
+            max_runs?: number | null;
+            name: string;
+            phone?: string | null;
+            quiet_hours?: components["schemas"]["CampaignQuietHours"] | null;
+            /** @default 30 */
+            rate?: number;
+            send_at?: string | null;
+            sim?: number | null;
+            stop_footer?: string | null;
+            /** @default [] */
+            tags?: string[];
+            template?: string;
+            timezone?: string | null;
+            /** @default marketing */
+            type?: components["schemas"]["MessageType"];
+        };
+        CampaignResultsView: {
+            awaiting: number;
+            delivered: number;
+            delivery_rate?: number | null;
+            failed: number;
+            opt_outs: number;
+            parts: number;
+            replies: number;
+            runs: components["schemas"]["CampaignRunView"][];
+            waiting: number;
+        };
+        CampaignRunView: {
+            batch_id: string;
+            created_at: string;
+            delivered: number;
+            failed: number;
+            total: number;
+        };
+        CampaignSendResponse: {
+            /** @default 0 */
+            accepted: number;
+            batch_id?: string | null;
+            /** @default [] */
+            rejected: components["schemas"]["RejectedItem"][];
+            /** @enum {string} */
+            status: "queued" | "scheduled";
+        };
+        CampaignUpdate: {
+            audience?: components["schemas"]["CampaignAudienceRequest"];
+            body?: string;
+            consent?: boolean;
+            cron?: string | null;
+            ends_at?: string | null;
+            exclude?: components["schemas"]["CampaignExcludeRequest"];
+            from?: string | null;
+            max_runs?: number | null;
+            name?: string;
+            phone?: string | null;
+            quiet_hours?: components["schemas"]["CampaignQuietHours"] | null;
+            rate?: number;
+            send_at?: string | null;
+            sim?: number | null;
+            stop_footer?: string | null;
+            tags?: string[];
+            template?: string;
+            timezone?: string | null;
+            type?: components["schemas"]["MessageType"];
+        };
         Error: {
             error: string;
             message: string;
@@ -855,6 +1203,302 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listCampaigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All of them. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignRequest"];
+            };
+        };
+        responses: {
+            /** @description Created, as a draft. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The campaign. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignUpdate"];
+            };
+        };
+        responses: {
+            /** @description The updated campaign. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    cancelCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The campaign. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    controlCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignControlRequest"];
+            };
+        };
+        responses: {
+            /** @description The campaign. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignApiView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    previewCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count, and what each rule took out. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPreviewResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    campaignResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The results. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignResultsView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sendCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Campaign id. */
+                id: string;
+                /** @description The project's slug. */
+                project: components["parameters"]["Project"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSendResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listGroups: {
         parameters: {
             query?: never;

@@ -92,6 +92,30 @@ await sms.messages.sendBulk({ group_ids: [group.id], body: 'Hi {{name|there}}, 2
 await sms.groups.removeMember(group.id, '+251911234567');
 ```
 
+## Campaigns
+
+A campaign is a send with a name: a message, who it goes to, who to leave out, and when. It is made as a
+draft and nothing goes out until you start it, so you can check who it reaches first. Each run is an
+ordinary batch. `marketing` needs `consent` -- that the recipients agreed to hear from you -- and
+`stop_footer` ends every marketing message with your opt-out line, counted in its SMS parts.
+
+```ts
+const campaign = await sms.campaigns.create({
+  name: 'Weekend sale',
+  body: 'Hi {{name|there}}, 20% off this weekend',
+  type: 'marketing',
+  consent: true,
+  audience: { group_ids: [group.id] },
+  exclude: { recent_days: 7 },
+  stop_footer: 'Reply STOP to opt out',
+  quiet_hours: { start: '20:00', end: '08:00', timezone: 'Africa/Addis_Ababa' },
+});
+const { recipients, excluded } = await sms.campaigns.preview(campaign.id);
+await sms.campaigns.send(campaign.id);
+const results = await sms.campaigns.results(campaign.id);
+console.log(results.delivered, results.replies, results.opt_outs, results.parts);
+```
+
 ## Webhooks
 
 Status updates (`message.status`) and replies (`message.received`) are POSTed to the project's webhook URL, signed with `X-SMSWire-Signature`. Verify the **raw** body:
