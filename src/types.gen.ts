@@ -720,6 +720,9 @@ export interface components {
                 recent_days?: number | null;
             };
             id: string;
+            language?: string | null;
+            /** @default [] */
+            languages: string[];
             last_run_at?: string | null;
             name: string;
             next_run_at?: string | null;
@@ -803,6 +806,7 @@ export interface components {
              */
             exclude?: components["schemas"]["CampaignExcludeRequest"];
             from?: string | null;
+            language?: string | null;
             max_runs?: number | null;
             name: string;
             phone?: string | null;
@@ -854,6 +858,7 @@ export interface components {
             ends_at?: string | null;
             exclude?: components["schemas"]["CampaignExcludeRequest"];
             from?: string | null;
+            language?: string | null;
             max_runs?: number | null;
             name?: string;
             phone?: string | null;
@@ -989,6 +994,7 @@ export interface components {
         OtpRequest: {
             body?: string | null;
             from?: string | null;
+            language?: string | null;
             /** @default 6 */
             length?: number;
             phone?: string | null;
@@ -1054,6 +1060,7 @@ export interface components {
             ends_at?: string | null;
             from?: string | null;
             group_ids?: string[] | null;
+            language?: string | null;
             max_runs?: number | null;
             messages?: components["schemas"]["ScheduleRecipient"][] | null;
             metadata?: components["schemas"]["Metadata"] | null;
@@ -1084,6 +1091,7 @@ export interface components {
             cron?: string | null;
             enabled?: boolean | null;
             ends_at?: string | null;
+            language?: string | null;
             max_runs?: number | null;
             name?: string | null;
             template?: string | null;
@@ -1097,6 +1105,7 @@ export interface components {
             enabled: boolean;
             ends_at?: string | null;
             id: string;
+            language?: string | null;
             last_run?: components["schemas"]["ScheduleRunView"] | null;
             last_run_at?: string | null;
             max_runs?: number | null;
