@@ -56,6 +56,28 @@ const batch = await sms.messages.sendBulk({
 // → { batch_id, accepted, rejected: [{ index, to, reason }] }
 ```
 
+## Templates in more than one language
+
+A template saved on the dashboard can hold a text per language. Send it by name and each recipient
+gets the one they read — the `language` on their contact — while everyone else gets the default text.
+
+```ts
+await sms.messages.sendBulk({
+  template: 'order-shipped',
+  messages: [
+    { to: '+251911234567', variables: { name: 'Abebe' } },            // reads am → the Amharic text
+    { to: '+14155550123', variables: { name: 'Alex' } },              // no language → the default text
+    { to: '+5511999990000', language: 'pt-BR', variables: { name: 'Bruna' } }, // this one, in Portuguese
+  ],
+});
+
+// One language for everybody, whatever they read:
+await sms.messages.send({ to: '+251911234567', template: 'order-shipped', language: 'am', variables: { name: 'Abebe' } });
+```
+
+A message says which language it went out in (`language`; `null` means the default text), and
+`pt-BR` matches a text written in `pt`, so regions need not be written twice.
+
 ## One-time codes
 
 ```ts
