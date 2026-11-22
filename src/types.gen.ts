@@ -900,6 +900,7 @@ export interface components {
             fields?: {
                 [key: string]: string;
             } | null;
+            language?: string | null;
             name?: string | null;
             phone: string;
         };
