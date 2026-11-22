@@ -663,6 +663,7 @@ export interface components {
         };
         BulkItem: {
             body?: string | null;
+            language?: string | null;
             metadata?: components["schemas"]["Metadata"] | null;
             tags?: components["schemas"]["Tags"] | null;
             to: string;
@@ -673,7 +674,7 @@ export interface components {
             body?: string | null;
             from?: string | null;
             group_ids?: string[] | null;
-            /** @default [] */
+            language?: string | null;
             messages?: components["schemas"]["BulkItem"][];
             metadata?: components["schemas"]["Metadata"] | null;
             name?: string | null;
@@ -964,6 +965,7 @@ export interface components {
             delivered_at?: string | null;
             error?: string | null;
             id: string;
+            language?: string | null;
             metadata?: {
                 [key: string]: unknown;
             } | null;
@@ -1116,6 +1118,7 @@ export interface components {
         SendMessageRequest: {
             body?: string | null;
             from?: string | null;
+            language?: string | null;
             metadata?: components["schemas"]["Metadata"] | null;
             phone?: string | null;
             send_at?: string | null;
