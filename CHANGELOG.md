@@ -12,7 +12,7 @@
 - **Choosing the sender**: `phone` sends from one phone only; `from` asks for a SIM by the name or
   number you gave it on the dashboard; `sim` alone now picks only the project's phones that have
   that slot.
-- **Bulk sends to groups**: `groupIds` on a bulk send.
+- **Bulk sends to groups**: `group_ids` on a bulk send.
 
 ## 0.1.0 (2026-11-10)
 
