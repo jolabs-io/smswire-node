@@ -1,6 +1,6 @@
 {
   "name": "smswire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Official Node.js SDK for SMSWire: send SMS and one-time codes through your own Android phones.",
   "license": "MIT",
   "homepage": "https://smswire.app/docs",
