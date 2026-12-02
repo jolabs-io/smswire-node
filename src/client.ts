@@ -7,7 +7,7 @@ import { Schedules } from './resources/schedules';
 import type { WebhookEvent } from './types';
 import { verifyWebhook, type VerifyOptions } from './webhooks';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export interface ClientOptions {
   /** The project's API key (`smswire_live_…`). Defaults to SMSWIRE_KEY. */

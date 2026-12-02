@@ -81,7 +81,10 @@ A message says which language it went out in (`language`; `null` means the defau
 ## One-time codes
 
 ```ts
-const otp = await sms.otp.send({ to: '+251911234567', length: 6, ttl: 300 });
+const otp = await sms.otp.send({ to: '+251911234567' }); // length, ttl, text: the project's settings unless given
+if (!otp.phone_online) {
+  // No phone can send it right now: the SMS waits (and is cancelled if none is back in time).
+}
 // later, with what the user typed:
 const { valid, reason } = await sms.otp.verify({ id: otp.id, code: input });
 // reason: invalid | expired | too_many_attempts | already_used
