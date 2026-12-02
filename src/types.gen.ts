@@ -995,15 +995,13 @@ export interface components {
             body?: string | null;
             from?: string | null;
             language?: string | null;
-            /** @default 6 */
-            length?: number;
+            length?: number | null;
             max_wait?: number | null;
             phone?: string | null;
             sim?: number | null;
             template?: string | null;
             to: string;
-            /** @default 300 */
-            ttl?: number;
+            ttl?: number | null;
             when_offline?: ("wait" | "reject") | null;
         };
         OtpResponse: {
@@ -1957,6 +1955,15 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+            /** @description `country_not_allowed`: the project sends codes only to the countries it lists. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
             /** @description `no_phone_online`: `when_offline` is `reject` (or the project is set to it) and no phone that could send it is online. Nothing was sent. */
             503: {
