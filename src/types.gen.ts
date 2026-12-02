@@ -997,17 +997,20 @@ export interface components {
             language?: string | null;
             /** @default 6 */
             length?: number;
+            max_wait?: number | null;
             phone?: string | null;
             sim?: number | null;
             template?: string | null;
             to: string;
             /** @default 300 */
             ttl?: number;
+            when_offline?: ("wait" | "reject") | null;
         };
         OtpResponse: {
             expires_at: string;
             id: string;
             message_id: string;
+            phone_online: boolean;
             to: string;
         };
         OtpVerifyRequest: {
@@ -1942,7 +1945,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Code sent. */
+            /** @description Code sent (or waiting for a phone: see `phone_online`). */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -1955,6 +1958,15 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+            /** @description `no_phone_online`: `when_offline` is `reject` (or the project is set to it) and no phone that could send it is online. Nothing was sent. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     verifyOtp: {
